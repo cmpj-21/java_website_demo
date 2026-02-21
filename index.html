@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Java Backend Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --java-orange: #f89820;
+      --java-red: #c0392b;
+      --dark: #0d0d0d;
+      --dark2: #1a1a1a;
+      --card: #111111;
+      --border: #2a2a2a;
+      --text: #e8e8e8;
+      --mono: 'Share Tech Mono', monospace;
+      --display: 'Bebas Neue', sans-serif;
+    }
+
+    body {
+      background: var(--dark);
+      color: var(--text);
+      font-family: var(--mono);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(248,152,32,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(248,152,32,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    /* Corner decoration */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px; right: -200px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(248,152,32,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+      padding: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(248,152,32,0.1);
+      border: 1px solid rgba(248,152,32,0.3);
+      color: var(--java-orange);
+      font-size: 11px;
+      letter-spacing: 3px;
+      padding: 6px 14px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    .badge-dot {
+      width: 6px; height: 6px;
+      background: var(--java-orange);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    h1 {
+      font-family: var(--display);
+      font-size: clamp(48px, 10vw, 72px);
+      line-height: 0.9;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    h1 span {
+      color: var(--java-orange);
+      display: block;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: #555;
+      letter-spacing: 2px;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 28px;
+      position: relative;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--java-orange), var(--java-red));
+    }
+
+    .endpoint-label {
+      font-size: 10px;
+      color: #444;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .endpoint {
+      font-size: 13px;
+      color: var(--java-orange);
+      margin-bottom: 28px;
+      padding: 10px 14px;
+      background: rgba(248,152,32,0.05);
+      border-left: 2px solid var(--java-orange);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--java-orange);
+      color: #000;
+      font-family: var(--display);
+      font-size: 22px;
+      letter-spacing: 3px;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover { background: #ffaa30; transform: translateY(-1px); }
+    .btn:hover::before { opacity: 1; }
+    .btn:active { transform: translateY(1px); }
+    .btn.loading { opacity: 0.6; cursor: not-allowed; }
+
+    .output-area {
+      margin-top: 20px;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+    }
+
+    .response {
+      font-size: 14px;
+      color: #888;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.4s ease;
+      line-height: 1.6;
+    }
+
+    .response.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .response.success { color: var(--java-orange); }
+    .response.error { color: var(--java-red); }
+
+    .response .prefix {
+      color: #444;
+      display: block;
+      font-size: 10px;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+
+    .status-bar {
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #333;
+      letter-spacing: 1px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .status-bar span { text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="badge">
+      <div class="badge-dot"></div>
+      Backend Demo
+    </div>
+
+    <h1>JAVA<span>BACKEND</span></h1>
+    <p class="subtitle">localhost:8081 · REST API</p>
+
+    <div class="card">
+      <p class="endpoint-label">GET Endpoint</p>
+      <div class="endpoint">http://localhost:8081/hello</div>
+
+      <button class="btn" id="greetBtn" onclick="greet()">GREET</button>
+
+      <div class="output-area">
+        <div class="response" id="response">
+          <span class="prefix">// response</span>
+          <span id="responseText"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span>Java · Plain HTTP Server</span>
+      <span id="ping">port 8081</span>
+    </div>
+  </div>
+
+  <script>
+    async function greet() {
+      const btn = document.getElementById('greetBtn');
+      const response = document.getElementById('response');
+      const responseText = document.getElementById('responseText');
+
+      btn.classList.add('loading');
+      btn.textContent = 'FETCHING...';
+      response.classList.remove('visible', 'success', 'error');
+
+      try {
+        const res = await fetch('http://localhost:8081/hello');
+        const data = await res.json();
+
+        responseText.textContent = data.message;
+        response.classList.add('visible', 'success');
+      } catch (err) {
+        responseText.textContent = 'Could not connect. Is the Java server running?';
+        response.classList.add('visible', 'error');
+      } finally {
+        btn.classList.remove('loading');
+        btn.textContent = 'GREET';
+      }
+    }
+  </script>
+</body>
+</html>
